@@ -188,242 +188,242 @@ struct cdrom_drive_s {
     When using CDDA_MESSAGE_LOGIT, free the message buffer with
     cdio_cddap_free_messages() after use.
 */
-CDDA_PUBLIC cdrom_drive_t *cdio_cddap_find_a_cdrom(int messagedest,
-					      char **ppsz_message);
+  CDDA_PUBLIC cdrom_drive_t *cdio_cddap_find_a_cdrom(int messagedest,
+                                                     char **ppsz_message);
 
-/** Returns a paranoia CD-ROM drive object with a CD-DA in it or NULL
-    if there was an error.
-    @see cdio_cddap_identify_cdio
+  /** Returns a paranoia CD-ROM drive object with a CD-DA in it or NULL
+      if there was an error.
+      @see cdio_cddap_identify_cdio
 
-    When using CDDA_MESSAGE_LOGIT, free the message buffer with
-    cdio_cddap_free_messages() after use.
- */
-CDDA_PUBLIC cdrom_drive_t *cdio_cddap_identify(const char *psz_device,
-					  int messagedest,
-					  char **ppsz_message);
+      When using CDDA_MESSAGE_LOGIT, free the message buffer with
+      cdio_cddap_free_messages() after use.
+   */
+  CDDA_PUBLIC cdrom_drive_t *cdio_cddap_identify(const char *psz_device,
+                                                 int messagedest,
+                                                 char **ppsz_message);
 
-/** Returns a paranoia CD-ROM drive object with a CD-DA in it or NULL
-    if there was an error.  In contrast to cdio_cddap_identify, we
-    start out with an initialized p_cdio object. For example you may
-    have used that for other purposes such as to get CDDB/CD-Text
-    information.  @see cdio_cddap_identify
+  /** Returns a paranoia CD-ROM drive object with a CD-DA in it or NULL
+      if there was an error.  In contrast to cdio_cddap_identify, we
+      start out with an initialized p_cdio object. For example you may
+      have used that for other purposes such as to get CDDB/CD-Text
+      information.  @see cdio_cddap_identify
 
-    When using CDDA_MESSAGE_LOGIT, free the message buffer with
-    cdio_cddap_free_messages() after use.
- */
-CDDA_PUBLIC cdrom_drive_t *cdio_cddap_identify_cdio(CdIo_t *p_cdio,
-					int messagedest, char **ppsz_messages);
+      When using CDDA_MESSAGE_LOGIT, free the message buffer with
+      cdio_cddap_free_messages() after use.
+   */
+  CDDA_PUBLIC cdrom_drive_t *cdio_cddap_identify_cdio(CdIo_t *p_cdio,
+                                                      int messagedest,
+                                                      char **ppsz_messages);
 
-/** informational functions */
+  /** informational functions */
 
-CDDA_PUBLIC const char *cdio_cddap_version(void);
+  CDDA_PUBLIC const char *cdio_cddap_version(void);
 
-/** Returns the current message buffer. Free the returned
-    string using cdio_cddap_free_messages() if not NULL.
- */
-CDDA_PUBLIC char   *cdio_cddap_messages(cdrom_drive_t *d);
+  /** Returns the current message buffer. Free the returned
+      string using cdio_cddap_free_messages() if not NULL.
+   */
+  CDDA_PUBLIC char *cdio_cddap_messages(cdrom_drive_t *d);
 
-/** Returns the current error buffer. Free the returned
-    string using cdio_cddap_free_messages() if not NULL.
- */
-CDDA_PUBLIC char   *cdio_cddap_errors(cdrom_drive_t *d);
+  /** Returns the current error buffer. Free the returned
+      string using cdio_cddap_free_messages() if not NULL.
+   */
+  CDDA_PUBLIC char *cdio_cddap_errors(cdrom_drive_t *d);
 
-/** Frees the message string passed in psz_messages.
- */
-CDDA_PUBLIC void    cdio_cddap_free_messages(char *psz_messages);
+  /** Frees the message string passed in psz_messages.
+   */
+  CDDA_PUBLIC void cdio_cddap_free_messages(char *psz_messages);
 
-/** drive-oriented functions */
+  /** drive-oriented functions */
 
-CDDA_PUBLIC int     cdio_cddap_speed_set(cdrom_drive_t *d, int speed);
-CDDA_PUBLIC void    cdio_cddap_verbose_set(cdrom_drive_t *d, int err_action,
-				      int mes_action);
+  CDDA_PUBLIC int cdio_cddap_speed_set(cdrom_drive_t *d, int speed);
+  CDDA_PUBLIC void cdio_cddap_verbose_set(cdrom_drive_t *d, int err_action,
+                                          int mes_action);
 
-/*!
-  Closes d and releases all storage associated with it except
-  the internal p_cdio pointer.
+  /*!
+    Closes d and releases all storage associated with it except
+    the internal p_cdio pointer.
 
-  @param d cdrom_drive_t object to be closed.
-  @return 0 if passed a null pointer and 1 if not in which case
-  some work was probably done.
+    @param d cdrom_drive_t object to be closed.
+    @return 0 if passed a null pointer and 1 if not in which case
+    some work was probably done.
 
-  @see cdio_cddap_close
-*/
-CDDA_PUBLIC bool cdio_cddap_close_no_free_cdio(cdrom_drive_t *d);
+    @see cdio_cddap_close
+  */
+  CDDA_PUBLIC bool cdio_cddap_close_no_free_cdio(cdrom_drive_t *d);
 
-/*!
-  Closes d and releases all storage associated with it.
-  Doubles as "cdrom_drive_free()".
+  /*!
+    Closes d and releases all storage associated with it.
+    Doubles as "cdrom_drive_free()".
 
-  @param d cdrom_drive_t object to be closed.
-  @return 0 if passed a null pointer and 1 if not in which case
-  some work was probably done.
+    @param d cdrom_drive_t object to be closed.
+    @return 0 if passed a null pointer and 1 if not in which case
+    some work was probably done.
 
-  @see cdio_cddap_close_no_free_cdio
-*/
-CDDA_PUBLIC int     cdio_cddap_close(cdrom_drive_t *d);
+    @see cdio_cddap_close_no_free_cdio
+  */
+  CDDA_PUBLIC int cdio_cddap_close(cdrom_drive_t *d);
 
-CDDA_PUBLIC int     cdio_cddap_open(cdrom_drive_t *d);
+  CDDA_PUBLIC int cdio_cddap_open(cdrom_drive_t *d);
 
-CDDA_PUBLIC long    cdio_cddap_read(cdrom_drive_t *d, void *p_buffer,
-			       lsn_t beginsector, long sectors);
+  CDDA_PUBLIC long cdio_cddap_read(cdrom_drive_t *d, void *p_buffer,
+                                   lsn_t beginsector, long sectors);
 
-CDDA_PUBLIC long    cdio_cddap_read_timed(cdrom_drive_t *d, void *p_buffer,
-				     lsn_t beginsector, long sectors, int *milliseconds);
+  CDDA_PUBLIC long cdio_cddap_read_timed(cdrom_drive_t *d, void *p_buffer,
+                                         lsn_t beginsector, long sectors,
+                                         int *milliseconds);
 
-/*! Return the lsn for the start of track i_track */
-CDDA_PUBLIC lsn_t   cdio_cddap_track_firstsector(cdrom_drive_t *d,
-				      track_t i_track);
+  /*! Return the lsn for the start of track i_track */
+  CDDA_PUBLIC lsn_t cdio_cddap_track_firstsector(cdrom_drive_t *d,
+                                                 track_t i_track);
 
-/*! Get last lsn of the track. This generally one less than the start
-  of the next track. -1 is returned on error. */
-CDDA_PUBLIC lsn_t   cdio_cddap_track_lastsector(cdrom_drive_t *d, track_t i_track);
+  /*! Get last lsn of the track. This generally one less than the start
+    of the next track. -1 is returned on error. */
+  CDDA_PUBLIC lsn_t cdio_cddap_track_lastsector(cdrom_drive_t *d,
+                                                track_t i_track);
 
-/*! Return the number of tracks on the CD. */
-CDDA_PUBLIC track_t cdio_cddap_tracks(cdrom_drive_t *d);
+  /*! Return the number of tracks on the CD. */
+  CDDA_PUBLIC track_t cdio_cddap_tracks(cdrom_drive_t *d);
 
-/*! Return the track containing the given LSN. If the LSN is before
-    the first track (in the pregap), 0 is returned. If there was an
-    error or the LSN after the LEADOUT (beyond the end of the CD), then
-    CDIO_INVALID_TRACK is returned.
- */
-CDDA_PUBLIC int     cdio_cddap_sector_gettrack(cdrom_drive_t *d, lsn_t lsn);
+  /*! Return the track containing the given LSN. If the LSN is before
+      the first track (in the pregap), 0 is returned. If there was an
+      error or the LSN after the LEADOUT (beyond the end of the CD), then
+      CDIO_INVALID_TRACK is returned.
+   */
+  CDDA_PUBLIC int cdio_cddap_sector_gettrack(cdrom_drive_t *d, lsn_t lsn);
 
-/*! Return the number of channels in track: 2 or 4; -2 if not
-  implemented or -1 for error.
-  Not meaningful if track is not an audio track.
-*/
-CDDA_PUBLIC int     cdio_cddap_track_channels(cdrom_drive_t *d, track_t i_track);
+  /*! Return the number of channels in track: 2 or 4; -2 if not
+    implemented or -1 for error.
+    Not meaningful if track is not an audio track.
+  */
+  CDDA_PUBLIC int cdio_cddap_track_channels(cdrom_drive_t *d, track_t i_track);
 
-/*! Return 1 is track is an audio track, 0 otherwise. */
-CDDA_PUBLIC int     cdio_cddap_track_audiop(cdrom_drive_t *d, track_t i_track);
+  /*! Return 1 is track is an audio track, 0 otherwise. */
+  CDDA_PUBLIC int cdio_cddap_track_audiop(cdrom_drive_t *d, track_t i_track);
 
-/*! Return 1 is track has copy permit set, 0 otherwise. */
-CDDA_PUBLIC int     cdio_cddap_track_copyp(cdrom_drive_t *d, track_t i_track);
+  /*! Return 1 is track has copy permit set, 0 otherwise. */
+  CDDA_PUBLIC int cdio_cddap_track_copyp(cdrom_drive_t *d, track_t i_track);
 
-/*! Return 1 is audio track has linear preemphasis set, 0 otherwise.
-    Only makes sense for audio tracks.
- */
-CDDA_PUBLIC int     cdio_cddap_track_preemp(cdrom_drive_t *d, track_t i_track);
+  /*! Return 1 is audio track has linear preemphasis set, 0 otherwise.
+      Only makes sense for audio tracks.
+   */
+  CDDA_PUBLIC int cdio_cddap_track_preemp(cdrom_drive_t *d, track_t i_track);
 
-/*! Get first lsn of the first audio track. -1 is returned on error. */
-CDDA_PUBLIC lsn_t   cdio_cddap_disc_firstsector(cdrom_drive_t *d);
+  /*! Get first lsn of the first audio track. -1 is returned on error. */
+  CDDA_PUBLIC lsn_t cdio_cddap_disc_firstsector(cdrom_drive_t *d);
 
-/*! Get last lsn of the last audio track. The last lsn is generally one
-  less than the start of the next track after the audio track. -1 is
-  returned on error. */
-CDDA_PUBLIC lsn_t   cdio_cddap_disc_lastsector(cdrom_drive_t *d);
+  /*! Get last lsn of the last audio track. The last lsn is generally one
+    less than the start of the next track after the audio track. -1 is
+    returned on error. */
+  CDDA_PUBLIC lsn_t cdio_cddap_disc_lastsector(cdrom_drive_t *d);
 
-/*! Determine Endian-ness of the CD-drive based on reading data from
-  it. Some drives return audio data Big Endian while some (most)
-  return data Little Endian. Drives known to return data bigendian are
-  SCSI drives from Kodak, Ricoh, HP, Philips, Plasmon, Grundig
-  CDR100IPW, and Mitsumi CD-R. ATAPI and MMC drives are little endian.
+  /*! Determine Endian-ness of the CD-drive based on reading data from
+    it. Some drives return audio data Big Endian while some (most)
+    return data Little Endian. Drives known to return data bigendian are
+    SCSI drives from Kodak, Ricoh, HP, Philips, Plasmon, Grundig
+    CDR100IPW, and Mitsumi CD-R. ATAPI and MMC drives are little endian.
 
-  rocky: As someone who didn't write the code, I have to say this is
-  nothing less than brilliant. An FFT is done both ways and the the
-  transform is looked at to see which has data in the FFT (or audible)
-  portion. (Or so that's how I understand it.)
+    rocky: As someone who didn't write the code, I have to say this is
+    nothing less than brilliant. An FFT is done both ways and the the
+    transform is looked at to see which has data in the FFT (or audible)
+    portion. (Or so that's how I understand it.)
 
-  @return 1 if big-endian, 0 if little-endian, -1 if we couldn't
-  figure things out or some error.
- */
-CDDA_PUBLIC int data_bigendianp(cdrom_drive_t *d);
+    @return 1 if big-endian, 0 if little-endian, -1 if we couldn't
+    figure things out or some error.
+   */
+  CDDA_PUBLIC int data_bigendianp(cdrom_drive_t *d);
 
-/** transport errors: */
+  /** transport errors: */
 
-typedef enum {
-  TR_OK =            0,
-  TR_EWRITE =        1  /**< Error writing packet command (transport) */,
-  TR_EREAD =         2  /**< Error reading packet data (transport) */,
-  TR_UNDERRUN =      3  /**< Read underrun */,
-  TR_OVERRUN =       4  /**< Read overrun */,
-  TR_ILLEGAL =       5  /**< Illegal/rejected request */,
-  TR_MEDIUM =        6  /**< Medium error */,
-  TR_BUSY =          7  /**< Device busy */,
-  TR_NOTREADY =      8  /**< Device not ready */,
-  TR_FAULT =         9  /**< Device failure */,
-  TR_UNKNOWN =      10  /**< Unspecified error */,
-  TR_STREAMING =    11  /**< loss of streaming */,
-} transport_error_t;
-
+  typedef enum {
+    TR_OK = 0,
+    TR_EWRITE = 1 /**< Error writing packet command (transport) */,
+    TR_EREAD = 2 /**< Error reading packet data (transport) */,
+    TR_UNDERRUN = 3 /**< Read underrun */,
+    TR_OVERRUN = 4 /**< Read overrun */,
+    TR_ILLEGAL = 5 /**< Illegal/rejected request */,
+    TR_MEDIUM = 6 /**< Medium error */,
+    TR_BUSY = 7 /**< Device busy */,
+    TR_NOTREADY = 8 /**< Device not ready */,
+    TR_FAULT = 9 /**< Device failure */,
+    TR_UNKNOWN = 10 /**< Unspecified error */,
+    TR_STREAMING = 11 /**< loss of streaming */,
+  } transport_error_t;
 
 #ifdef NEED_STRERROR_TR
-const char *strerror_tr[]={
-  "Success",
-  "Error writing packet command to device",
-  "Error reading command from device",
-  "SCSI packet data underrun (too little data)",
-  "SCSI packet data overrun (too much data)",
-  "Illegal SCSI request (rejected by target)",
-  "Medium reading data from medium",
-  "Device busy",
-  "Device not ready",
-  "Target hardware fault",
-  "Unspecified error",
-  "Drive lost streaming"
-};
+  const char *strerror_tr[] = {"Success",
+                               "Error writing packet command to device",
+                               "Error reading command from device",
+                               "SCSI packet data underrun (too little data)",
+                               "SCSI packet data overrun (too much data)",
+                               "Illegal SCSI request (rejected by target)",
+                               "Medium reading data from medium",
+                               "Device busy",
+                               "Device not ready",
+                               "Target hardware fault",
+                               "Unspecified error",
+                               "Drive lost streaming"};
 #endif /*NEED_STERROR_TR*/
 
-/** Errors returned by lib:
+  /** Errors returned by lib:
 
-\verbatim
-001: Unable to set CDROM to read audio mode
-002: Unable to read table of contents lead-out
-003: CDROM reporting illegal number of tracks
-004: Unable to read table of contents header
-005: Unable to read table of contents entry
-006: Could not read any data from drive
-007: Unknown, unrecoverable error reading data
-008: Unable to identify CDROM model
-009: CDROM reporting illegal table of contents
-010: Unaddressable sector
+  \verbatim
+  001: Unable to set CDROM to read audio mode
+  002: Unable to read table of contents lead-out
+  003: CDROM reporting illegal number of tracks
+  004: Unable to read table of contents header
+  005: Unable to read table of contents entry
+  006: Could not read any data from drive
+  007: Unknown, unrecoverable error reading data
+  008: Unable to identify CDROM model
+  009: CDROM reporting illegal table of contents
+  010: Unaddressable sector
 
-100: Interface not supported
-101: Drive is neither a CDROM nor a WORM device
-102: Permision denied on cdrom (ioctl) device
-103: Permision denied on cdrom (data) device
+  100: Interface not supported
+  101: Drive is neither a CDROM nor a WORM device
+  102: Permision denied on cdrom (ioctl) device
+  103: Permision denied on cdrom (data) device
 
-300: Kernel memory error
+  300: Kernel memory error
 
-400: Device not open
-401: Invalid track number
-402: Track not audio data
-403: No audio tracks on disc
-404: No medium present
-405: Option not supported by drive
-\endverbatim
+  400: Device not open
+  401: Invalid track number
+  402: Track not audio data
+  403: No audio tracks on disc
+  404: No medium present
+  405: Option not supported by drive
+  \endverbatim
 
-*/
+  */
 
 #ifndef DO_NOT_WANT_PARANOIA_COMPATIBILITY
-/** For compatibility with good ol' paranoia */
-#define cdda_find_a_cdrom       cdio_cddap_find_a_cdrom
-#define cdda_identify           cdio_cddap_identify
-#define cdda_version            cdio_cddap_version
-#define cdda_speed_set          cdio_cddap_speed_set
-#define cdda_verbose_set        cdio_cddap_verbose_set
-#define cdda_messages           cdio_cddap_messages
-#define cdda_errors             cdio_cddap_errors
-#define cdda_close              cdio_cddap_close
-#define cdda_open               cdio_cddap_open
-#define cdda_read               cdio_cddap_read
-#define cdda_read_timed         cdio_cddap_read_timed
-#define cdda_track_firstsector  cdio_cddap_track_firstsector
-#define cdda_track_lastsector   cdio_cddap_track_lastsector
-#define cdda_tracks             cdio_cddap_tracks
-#define cdda_sector_gettrack    cdio_cddap_sector_gettrack
-#define cdda_track_channels     cdio_cddap_track_channels
-#define cdda_track_audiop       cdio_cddap_track_audiop
-#define cdda_track_copyp        cdio_cddap_track_copyp
-#define cdda_track_preemp       cdio_cddap_track_preemp
-#define cdda_disc_firstsector   cdio_cddap_disc_firstsector
-#define cdda_disc_lastsector    cdio_cddap_disc_lastsector
-#define cdrom_drive             cdrom_drive_t
+  /** For compatibility with good ol' paranoia */
+#define cdda_find_a_cdrom cdio_cddap_find_a_cdrom
+#define cdda_identify cdio_cddap_identify
+#define cdda_version cdio_cddap_version
+#define cdda_speed_set cdio_cddap_speed_set
+#define cdda_verbose_set cdio_cddap_verbose_set
+#define cdda_messages cdio_cddap_messages
+#define cdda_errors cdio_cddap_errors
+#define cdda_close cdio_cddap_close
+#define cdda_open cdio_cddap_open
+#define cdda_read cdio_cddap_read
+#define cdda_read_timed cdio_cddap_read_timed
+#define cdda_track_firstsector cdio_cddap_track_firstsector
+#define cdda_track_lastsector cdio_cddap_track_lastsector
+#define cdda_tracks cdio_cddap_tracks
+#define cdda_sector_gettrack cdio_cddap_sector_gettrack
+#define cdda_track_channels cdio_cddap_track_channels
+#define cdda_track_audiop cdio_cddap_track_audiop
+#define cdda_track_copyp cdio_cddap_track_copyp
+#define cdda_track_preemp cdio_cddap_track_preemp
+#define cdda_disc_firstsector cdio_cddap_disc_firstsector
+#define cdda_disc_lastsector cdio_cddap_disc_lastsector
+#define cdrom_drive cdrom_drive_t
 
 #endif /*DO_NOT_WANT_PARANOIA_COMPATIBILITY*/
 
 #ifdef __cplusplus
-}
+  }
 #endif /* __cplusplus */
 
 /** The below variables are trickery to force the above enum symbol
