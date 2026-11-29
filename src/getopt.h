@@ -44,6 +44,14 @@
 #endif
 #endif
 
+/* POSIX declares getopt() and the four variables below in <unistd.h>:
+   where there is one, take them from it rather than declaring them a
+   second time. */
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#define PARANOIA_GETOPT_FROM_UNISTD 1
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -54,6 +62,7 @@ extern "C" {
    Also, when `ordering' is RETURN_IN_ORDER,
    each non-option ARGV-element is returned here.  */
 
+#ifndef PARANOIA_GETOPT_FROM_UNISTD
 extern char *optarg;
 
 /* Index in ARGV of the next element to be scanned.
@@ -78,6 +87,7 @@ extern int opterr;
 /* Set to an option character which was unrecognized.  */
 
 extern int optopt;
+#endif /* PARANOIA_GETOPT_FROM_UNISTD */
 
 #ifndef __need_getopt
 /* Describe the long-named options requested by the application.
@@ -148,7 +158,9 @@ struct option {
 #endif
 #endif
 
-#if defined __GLIBC__ || defined __MUSL__
+#ifdef PARANOIA_GETOPT_FROM_UNISTD
+/* getopt() comes from <unistd.h>, above. */
+#elif defined __GLIBC__ || defined __MUSL__
 /* Many other libraries have conflicting prototypes for getopt, with
    differences in the consts, in stdlib.h.  To avoid compilation
    errors, only prototype getopt for the GNU C library.  */
