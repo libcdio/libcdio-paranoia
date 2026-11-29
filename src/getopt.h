@@ -46,8 +46,9 @@
 
 /* POSIX declares getopt() and the four variables below in <unistd.h>:
    where there is one, take them from it rather than declaring them a
-   second time. */
-#ifdef HAVE_UNISTD_H
+   second time.  (MinGW's <unistd.h> has them from #include <getopt.h>,
+   which finds this file, already included, so they are ours there.) */
+#if defined HAVE_UNISTD_H && !defined _WIN32
 #include <unistd.h>
 #define PARANOIA_GETOPT_FROM_UNISTD 1
 #endif
