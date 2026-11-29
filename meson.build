@@ -64,8 +64,8 @@ project_args = ['-DHAVE_CONFIG_H']
 if cc.get_id() == 'gcc' or cc.get_id() == 'clang'
   project_args += cc.get_supported_arguments(
     '-Wchar-subscripts', '-Wmissing-prototypes', '-Wmissing-declarations',
-    '-Wunused', '-Wpointer-arith', '-Wwrite-strings', '-Wnested-externs',
-    '-Wno-sign-compare')
+    '-Wunused', '-Wpointer-arith', '-Wredundant-decls', '-Wwrite-strings',
+    '-Wnested-externs', '-Wno-sign-compare')
   # AC_USE_SYSTEM_EXTENSIONS
   if not is_windows
     project_args += '-D_GNU_SOURCE'
