@@ -433,14 +433,4 @@ const char *strerror_tr[]={
 extern paranoia_jitter_t     debug_paranoia_jitter;
 extern paranoia_cdda_enums_t debug_paranoia_cdda_enums;
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-  extern const char *cdio_cddap_version(void);
-  extern void cdio_cddap_free_messages(char *psz_messages);
-
-#ifdef __cplusplus
-}
-#endif
-
 #endif /*CDIO__PARANOIA__CDDA_H_*/
