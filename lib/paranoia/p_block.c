@@ -1,28 +1,29 @@
 /*
-  Copyright (C) 2004, 2005, 2007, 2008, 2024 Rocky Bernstein <rocky@gnu.org>
+  Copyright (C) 2004, 2005, 2007, 2008, 2024, 2026 Rocky Bernstein
+  <rocky@gnu.org>
   Copyright (C) 2014 Robert Kausch <robert.kausch@freac.org>
   Copyright (C) 1998 Monty xiphmont@mit.edu
 */
 
 #ifdef HAVE_CONFIG_H
-# include "config.h"
-# define __CDIO_CONFIG_H__ 1
+#include "config.h"
+#define __CDIO_CONFIG_H__ 1
 #endif
 
 #ifdef HAVE_STDLIB_H
-# include <stdlib.h>
+#include <stdlib.h>
 #endif
 
 #include <stdio.h>
 
 #ifdef HAVE_STRING_H
-# include <string.h>
+#include <string.h>
 #endif
 
+#include "p_block.h"
 #include <cdio/paranoia/cdda.h>
 #include <cdio/paranoia/paranoia.h>
 #include <limits.h>
-#include "p_block.h"
 
 linked_list_t *new_list(void *(*newp)(void), void (*freep)(void *)) {
   linked_list_t *ret = calloc(1, sizeof(linked_list_t));
