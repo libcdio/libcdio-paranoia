@@ -1,5 +1,5 @@
 /*
-  Copyright (C) 2004, 2008, 2024 Rocky Bernstein <rocky@gnu.org>
+  Copyright (C) 2004, 2008, 2024, 2026 Rocky Bernstein <rocky@gnu.org>
   Copyright (C) 1998, 1999 Monty <xiphmont@mit.edu>
 */
 
