@@ -1,5 +1,5 @@
 /*
-  Copyright (C) 2004, 2005, 2006, 2008, 2011, 2017
+  Copyright (C) 2004, 2005, 2006, 2008, 2011, 2017, 2026
   Rocky Bernstein <rocky@gnu.org>
   Copyright (C) 2014 Robert Kausch <robert.kausch@freac.org>
   Copyright (C) 1998 Monty xiphmont@mit.edu
@@ -2849,8 +2849,8 @@ static c_block_t *i_read_c_block(cdrom_paranoia_t *p, long beginword,
    */
   if (anyflag) {
     new->vector = buffer;
-    new->begin = firstread *CD_FRAMEWORDS - p->dyndrift;
-    new->size = sofar *CD_FRAMEWORDS;
+    new->begin = firstread * CD_FRAMEWORDS - p->dyndrift;
+    new->size = sofar * CD_FRAMEWORDS;
     new->flags = flags;
 
 #if TRACE_PARANOIA
@@ -3016,7 +3016,7 @@ int16_t *cdio_paranoia_read_limited(cdrom_paranoia_t *p,
                 end++;
               {
                 new_v_fragment(p, new, begin + cb(new), end + cb(new),
-                               (new->lastsector &&cb(new) + end == ce(new)));
+                               (new->lastsector && cb(new) + end == ce(new)));
               }
               begin = end;
             }
