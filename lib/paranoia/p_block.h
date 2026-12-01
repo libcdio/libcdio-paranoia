@@ -163,6 +163,14 @@ struct cdrom_paranoia_s {
   int cdcache_size;
   int cdcache_begin;
   int cdcache_end;
+
+  /* Telling the drive's cache from the disc by timing: the disc's speed,
+     in ms per sector, from the last fresh reads (past any sector read so
+     far, following the read before); and how far reading has got. */
+  float disc_ms[16];
+  int disc_count, disc_next;
+  long read_end; /* one past the furthest sector read */
+  long last_end; /* one past the last sector read */
   int jitter;
 
   paranoia_cb_mode_t enable;
