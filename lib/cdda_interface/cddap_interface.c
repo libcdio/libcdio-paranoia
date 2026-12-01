@@ -28,8 +28,15 @@
 paranoia_jitter_t     debug_paranoia_jitter;
 paranoia_cdda_enums_t debug_paranoia_cdda_enums;
 
-/*! reads TOC via libcdio and returns the number of tracks in the disc.
-    0 is returned if there was an error.
+/* cdparanoia's error numbers, as its messages have them ("004: ..."),
+   returned negated. */
+#define CDDA_ERR_TRACK_COUNT (-3) /* 003: illegal number of tracks */
+#define CDDA_ERR_TOC_HEADER (-4)  /* 004: no table of contents header */
+
+/*! reads TOC via libcdio and returns the number of tracks in the disc,
+    or, as cdparanoia does, CDDA_ERR_TOC_HEADER if there is no table of
+    contents (no disc in the drive), and CDDA_ERR_TRACK_COUNT if it has
+    no tracks.
 */
 static int
 cddap_readtoc (cdrom_drive_t *d)
@@ -40,7 +47,15 @@ cddap_readtoc (cdrom_drive_t *d)
   /* Save TOC Entries */
   d->tracks = cdio_get_num_tracks(d->p_cdio) ;
 
-  if (CDIO_INVALID_TRACK == d->tracks) return 0;
+  if (CDIO_INVALID_TRACK == d->tracks) {
+    d->tracks = 0;
+    cderror(d, "004: Unable to read table of contents header\n");
+    return CDDA_ERR_TOC_HEADER;
+  }
+  if (0 == d->tracks) {
+    cderror(d, "003: CDROM reporting illegal number of tracks\n");
+    return CDDA_ERR_TRACK_COUNT;
+  }
 
   i_track   = cdio_get_first_track_num(d->p_cdio);
 
@@ -408,9 +423,11 @@ cddap_init_drive (cdrom_drive_t *d)
   d->read_toc    = cddap_readtoc;
   d->read_audio  = cddap_read;
 
-  ret = d->tracks = d->read_toc(d);
-  if(d->tracks<1)
-    return(ret);
+  /* d->tracks is a track_t: read_toc's error, negative, would not fit. */
+  ret = d->read_toc(d);
+  if (ret < 1)
+    return (ret < 0 ? ret : CDDA_ERR_TRACK_COUNT);
+  d->tracks = ret;
 
   d->opened=1;
 
