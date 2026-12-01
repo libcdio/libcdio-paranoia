@@ -8,7 +8,7 @@ jobs:
       CIRCLE_ARTIFACTS: /tmp/circleci-artifacts
       CIRCLE_TEST_REPORTS: /tmp/circleci-test-results
     docker:
-      - image: cimg/base:2022.09
+      - image: cimg/base:2026.01
         auth:
           username: rockyb
           password: $DOCKERHUB_PASSWORD
