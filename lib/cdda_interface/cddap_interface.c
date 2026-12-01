@@ -31,7 +31,7 @@ paranoia_cdda_enums_t debug_paranoia_cdda_enums;
 /* cdparanoia's error numbers, as its messages have them ("004: ..."),
    returned negated. */
 #define CDDA_ERR_TRACK_COUNT (-3) /* 003: illegal number of tracks */
-#define CDDA_ERR_TOC_HEADER  (-4) /* 004: no table of contents header */
+#define CDDA_ERR_TOC_HEADER (-4)  /* 004: no table of contents header */
 
 /*! reads TOC via libcdio and returns the number of tracks in the disc,
     or, as cdparanoia does, CDDA_ERR_TOC_HEADER if there is no table of
