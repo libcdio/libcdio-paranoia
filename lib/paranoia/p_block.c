@@ -371,6 +371,8 @@ cdrom_paranoia_t *paranoia_init(cdrom_drive_t *d) {
 
   p->cdcache_begin = 9999999;
   p->cdcache_end = 9999999;
+  p->disc_count = p->disc_next = 0;
+  p->read_end = p->last_end = -1;
   p->cdcache_size = CACHEMODEL_SECTORS;
   p->sortcache = sort_alloc(p->cdcache_size * CD_FRAMEWORDS);
   p->d = d;
