@@ -37,7 +37,7 @@ is_msvc = cc.get_argument_syntax() == 'msvc'
 # libcdio, from pkg-config or, failing that, built as a subproject (see
 # subprojects/libcdio.wrap); the latter is how MSVC gets one.
 libcdio_dep = dependency('libcdio', version: '>= 2.0.0',
-  fallback: ['libcdio', 'libcdio_dep'],
+  fallback: 'libcdio',
   default_options: ['tests=false', 'examples=false', 'cxx=false',
                     'man=disabled', 'info=disabled'])
 

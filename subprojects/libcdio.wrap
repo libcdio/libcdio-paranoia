@@ -7,4 +7,4 @@ revision = main
 depth = 1
 
 [provide]
-libcdio = libcdio_dep
+dependency_names = libcdio

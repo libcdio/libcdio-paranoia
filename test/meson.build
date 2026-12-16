@@ -15,6 +15,39 @@ foreach name, deps : {
   test(name, exe, suite: 'lib', workdir: meson.current_build_dir())
 endforeach
 
+# With default_library=both, dependency(..., static: true) must give
+# programs the static libraries, and static: false the shared ones (see
+# build_both in lib/meson.build).  libcdio is checked too when it is a
+# subproject whose Meson build offers both.
+if build_both
+  shared_names = []
+  foreach l : [libcdio_cdda, libcdio_paranoia]
+    shared_names += fs.name(l.full_path())
+  endforeach
+  # Empty unless libcdio is a subproject offering both (libcdio_shared).
+  libcdio_so = []
+  if libcdio_dep.type_name() == 'internal' and not meson.is_subproject()
+    libcdio_so += subproject('libcdio').get_variable('libcdio_shared', [])
+  endif
+  foreach l : libcdio_so
+    shared_names += fs.name(l.full_path())
+  endforeach
+  # With MSVC the static libraries, compiled with CDIO_STATIC, cannot
+  # use libcdio's variables from its DLL, so the static program needs
+  # a static libcdio.
+  kinds = ['shared']
+  if not is_msvc or libcdio_so.length() > 0
+    kinds += 'static'
+  endif
+  foreach kind : kinds
+    exe = executable('teststaticdep_' + kind, 'teststaticdep.c',
+      dependencies: dependency('libcdio_paranoia', static: kind == 'static'),
+    )
+    test('teststaticdep_' + kind, exe, args: [kind] + shared_names,
+      suite: 'lib')
+  endforeach
+endif
+
 subdir('cdda_interface')
 
 # endian.sh copies data/cdda.cue into the build directory, and the cue

@@ -23,5 +23,32 @@ if is_msvc and get_option('default_library') == 'static'
   cdio_static_args = ['-DCDIO_STATIC']
 endif
 
+# With default_library=both each library offers two dependencies, as
+# PCRE2's build does: dependency('libcdio_paranoia', static: true) gives
+# the static library (with CDIO_STATIC on Windows), static: false the
+# shared one.  A plain dependency() gives the shared library unless
+# default_both_libraries (Meson 1.6) asks for the static one.  The
+# static libraries link libcdio's static one, which libcdio's Meson
+# build offers the same way (an older one gives its shared library) and
+# pkg-config gives with --static.
+build_both = get_option('default_library') == 'both'
+both_prefer_static = false
+if build_both and meson.version().version_compare('>= 1.6.0')
+  both_prefer_static = get_option('default_both_libraries') == 'static'
+endif
+cdio_static_dep_args = is_windows ? ['-DCDIO_STATIC'] : []
+libcdio_shared_dep = libcdio_dep
+libcdio_static_dep = libcdio_dep
+if build_both
+  foreach kind : ['shared', 'static']
+    set_variable('libcdio_@0@_dep'.format(kind),
+      dependency('libcdio', version: '>= 2.0.0',
+        static: kind == 'static',
+        fallback: 'libcdio',
+        default_options: ['tests=false', 'examples=false', 'cxx=false',
+                          'man=disabled', 'info=disabled']))
+  endforeach
+endif
+
 subdir('cdda_interface')
 subdir('paranoia')

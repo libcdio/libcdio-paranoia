@@ -31,26 +31,55 @@ paranoia_shared_kwargs = {
 }
 paranoia_build_args = lib_visibility_args + ['-DCDIO_BUILDING_LIBCDIO_PARANOIA']
 
-if split_static
+if build_both
+  # Each half links libcdio_cdda's matching half (see
+  # lib/cdda_interface/meson.build).
   libcdio_paranoia = shared_library('cdio_paranoia', paranoia_sources,
     c_args: paranoia_build_args,
-    kwargs: paranoia_common + paranoia_shared_kwargs)
-  static_library('cdio_paranoia', paranoia_sources,
-    c_args: ['-DCDIO_STATIC'],
-    kwargs: paranoia_common)
+    kwargs: paranoia_common + paranoia_shared_kwargs
+      + {'dependencies': libcdio_cdda_shared_dep})
+  libcdio_paranoia_static = static_library('cdio_paranoia',
+    split_static ? paranoia_sources : [],
+    objects: split_static ? [] : libcdio_paranoia.extract_all_objects(recursive: false),
+    c_args: split_static ? ['-DCDIO_STATIC'] : [],
+    kwargs: paranoia_common + {'dependencies': libcdio_cdda_static_dep})
 else
   libcdio_paranoia = library('cdio_paranoia', paranoia_sources,
     c_args: windows_static_only ? ['-DCDIO_STATIC'] : paranoia_build_args,
     kwargs: paranoia_common + paranoia_shared_kwargs)
 endif
 
-libcdio_paranoia_dep = declare_dependency(
-  link_with: libcdio_paranoia,
-  dependencies: libcdio_cdda_dep,
-)
-meson.override_dependency('libcdio_paranoia', libcdio_paranoia_dep)
+if build_both
+  libcdio_paranoia_shared_dep = declare_dependency(
+    link_with: libcdio_paranoia,
+    dependencies: libcdio_cdda_shared_dep,
+  )
+  libcdio_paranoia_static_dep = declare_dependency(
+    link_with: libcdio_paranoia_static,
+    dependencies: libcdio_cdda_static_dep,
+  )
+  # The first override also answers dependency() without static:.
+  if both_prefer_static
+    libcdio_paranoia_dep = libcdio_paranoia_static_dep
+    meson.override_dependency('libcdio_paranoia', libcdio_paranoia_static_dep, static: true)
+    meson.override_dependency('libcdio_paranoia', libcdio_paranoia_shared_dep, static: false)
+  else
+    libcdio_paranoia_dep = libcdio_paranoia_shared_dep
+    meson.override_dependency('libcdio_paranoia', libcdio_paranoia_shared_dep, static: false)
+    meson.override_dependency('libcdio_paranoia', libcdio_paranoia_static_dep, static: true)
+  endif
+else
+  libcdio_paranoia_dep = declare_dependency(
+    link_with: libcdio_paranoia,
+    dependencies: libcdio_cdda_dep,
+  )
+  meson.override_dependency('libcdio_paranoia', libcdio_paranoia_dep)
+endif
 
+# pkg.generate sees only the shared half, so the static half's private
+# dependencies are named here, as before.
 pkg.generate(libcdio_paranoia,
+  libraries_private: build_both ? [libcdio_dep, extra_deps, os_deps] : [],
   name: 'libcdio_paranoia',
   description: 'CD paranoia library from libcdio',
   filebase: 'libcdio_paranoia',

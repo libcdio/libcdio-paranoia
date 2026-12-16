@@ -29,6 +29,7 @@ EXTRA_DIST = \
 	subprojects/libcdio.wrap \
 	test/cdda_interface/meson.build \
 	test/meson.build \
+	test/teststaticdep.c \
 	example/README \
 	COPYING \
 	$(wildcard test/data/*.bin) \
