@@ -6,7 +6,7 @@ Copying and distribution of this file, with or without modification, are permitt
 
 ## Basic Installation
 
- Briefly, the shell commands `./configure; make; make install` should configure, build, and install this package. GNU make or a GNU-make-compatible "make" program, like[`remake`](http://bashdb.sourceforge.net/remake).
+ Briefly, the shell commands `./configure; make; make install` should configure, build, and install this package. To build with Meson instead, see [Building with Meson](#building-with-meson). GNU make or a GNU-make-compatible "make" program, like[`remake`](http://bashdb.sourceforge.net/remake).
 
 The following more-detailed instructions are generic; see the `README.md` file for instructions specific to this package.  Some packages provide this `INSTALL` file but do not implement all of the features documented below.  The lack of an optional feature in a given package is not necessarily a bug.  More recommendations for GNU packages ca  be found in *note Makefile Conventions: (standards)Makefile Conventions.
 
@@ -29,6 +29,93 @@ The simplest way to compile this package is:
 6. You can remove the program binaries and object files from the source code directory by typing `make clean`.  To also remove the  files that `configure` created (so you can compile the package for a different kind of computer), type `make distclean`.  There isalso a `make maintainer-clean` target, but that is intended mainly for the package's developers.  If you use it, you may have to get all sorts of other programs in order to regenerate files that came with the distribution.
 7. Often, you can also type `make uninstall` to remove the installed files again.  In practice, not all packages have tested that  uninstallationa works correctly, even though it is required by the GNU Coding Standards.
 8. Some packages, particularly those that use Automake, provide `make distcheck`, which can by used by developers to test that all other  targets like `make install` and `make uninstall` work correctly.This target is generally not run by end users.
+
+## Building with Meson
+
+libcdio-paranoia can also be built with [Meson](https://mesonbuild.com)
+instead of `configure` and `make`; the rest of this file is about
+`configure`. The Meson build is tested on GNU/Linux, macOS
+and Windows, where it also works with Microsoft's compiler. You need
+Meson 1.3.0 or later, [Ninja](https://ninja-build.org) and a C compiler. In
+a git checkout, Meson needs neither autogen.sh nor the autotools.
+
+```shell
+meson setup build          # add --prefix=DIR to install somewhere else
+meson compile -C build
+meson test -C build        # optional
+meson install -C build     # you may have to do this as root
+```
+
+The tests are grouped into the suites `lib`, `example` and `regression`.
+To run one suite, use for example `meson test -C build --suite regression`.
+
+`meson configure build` lists every option and its current value. You can
+set options on the `meson setup` line or change them later with
+`meson configure build -D...`. They have these `configure` counterparts:
+
+| configure                         | Meson                              |
+|-----------------------------------|------------------------------------|
+| `--with-cd-paranoia-name=NAME`    | `-Dcd-paranoia-name=NAME`          |
+| `--without-versioned-libs`        | `-Dversioned-libs=disabled`        |
+| `--disable-cxx`                   | `-Dcxx=false`                      |
+| `--disable-example-progs`         | `-Dexamples=false`                 |
+| `--enable-cpp-progs`              | `-Dcpp-examples=true`              |
+| `--disable-shared`                | `-Ddefault_library=static`         |
+| `--disable-static`                | `-Ddefault_library=shared`         |
+
+`-Dtests=false` skips building the tests. As with `configure`, both shared
+and static libraries are built by default, and `meson setup` takes the
+compiler and flags from `CC`, `CFLAGS`, `LDFLAGS` and the other usual
+environment variables.
+
+### libcdio
+
+libcdio-paranoia needs libcdio 2.0.0 or later, which Meson looks for with
+pkg-config (set `PKG_CONFIG_PATH` if it is in a nonstandard place). If it
+is not found, Meson downloads libcdio's `main` branch with git, as
+`subprojects/libcdio.wrap` says, and builds it as part of
+libcdio-paranoia. That needs a libcdio with a Meson build, which is not in
+a release yet. To use the downloaded libcdio even when one is installed,
+add `--force-fallback-for=libcdio`.
+
+### Windows
+
+The Meson build works with MinGW and with Microsoft's compiler
+(Visual C++ or clang-cl). For Microsoft's compiler, run the commands above
+from a Visual Studio developer command prompt; libcdio then comes from the
+download described above. libcdio_cdda and libcdio_paranoia are built as
+DLLs, and as static libraries unless you build only shared ones. To link
+the C runtime statically, add `-Db_vscrt=static_from_buildtype`.
+
+With Microsoft's compiler, programs that link the static libraries must
+define `CDIO_STATIC`. The pkg-config files of a static-only build
+(`-Ddefault_library=static`) and the Meson dependencies of the static
+libraries add it for you.
+
+### Using libcdio-paranoia in another Meson project
+
+The libraries install pkg-config files named `libcdio_cdda` and
+`libcdio_paranoia`, which another Meson project finds with
+`dependency('libcdio_paranoia')`. With the default
+`-Ddefault_library=both`, `dependency('libcdio_paranoia', static: true)`
+gives the static libraries and `static: false` the shared ones. The static
+libraries link libcdio's static library when libcdio provides one, through
+pkg-config or a libcdio subproject whose Meson build offers it. To build libcdio-paranoia as a
+subproject, use a wrap file `subprojects/libcdio-paranoia.wrap` like this:
+
+```ini
+[wrap-git]
+url = https://github.com/libcdio/libcdio-paranoia.git
+revision = master
+depth = 1
+
+[provide]
+dependency_names = libcdio_cdda, libcdio_paranoia
+```
+
+`revision` can also be a tag or a commit. A project that uses libcdio as
+well should also have a wrap file for it, as `subprojects/libcdio.wrap`
+here does, so that both use the same libcdio.
 
 ## Compilers and Options
 
