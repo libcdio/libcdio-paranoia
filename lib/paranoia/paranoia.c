@@ -101,6 +101,16 @@
 #ifdef HAVE_STRING_H
 #include <string.h>
 #endif
+#include <time.h>
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#endif
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h> /* QueryPerformanceCounter */
+#endif
 #include "../cdda_interface/smallft.h"
 #include "gap.h"
 #include "isort.h"
@@ -2614,6 +2624,74 @@ static void cdrom_cache_handler(cdrom_paranoia_t *p, int lba,
  * This function returns the last c_block read or NULL on error.
  */
 
+/* Reads too short to time against the disc's speed: a cache hit of 4
+   sectors takes about 0.4 ms, the disc 3 ms or more. */
+#define MIN_TIMED_SECTORS 4
+#define DISC_SAMPLES                                                           \
+  ((int)(sizeof(((cdrom_paranoia_t *)0)->disc_ms) /                            \
+         sizeof(((cdrom_paranoia_t *)0)->disc_ms[0])))
+
+/* Milliseconds from an arbitrary start, to well under one (the reads
+   timed take from under a millisecond to tens of them); negative if the
+   time cannot be told.  cdda_read_timed()'s are whole milliseconds. */
+static double now_ms(void) {
+#if defined(_WIN32)
+  LARGE_INTEGER frequency, count;
+  if (QueryPerformanceFrequency(&frequency) && QueryPerformanceCounter(&count))
+    return (double)count.QuadPart * 1000.0 / (double)frequency.QuadPart;
+  return -1;
+#elif defined(HAVE_CLOCK_GETTIME)
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0)
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+  return -1;
+#else
+  struct timeval tv;
+  if (gettimeofday(&tv, NULL) == 0)
+    return (double)tv.tv_sec * 1000.0 + (double)tv.tv_usec / 1000.0;
+  return -1;
+#endif
+}
+
+static float disc_ms_median(const cdrom_paranoia_t *p) {
+  float v[sizeof(p->disc_ms) / sizeof(p->disc_ms[0])];
+  int i, j;
+  for (i = 0; i < p->disc_count; i++) {
+    float x = p->disc_ms[i];
+    for (j = i; j > 0 && v[j - 1] > x; j--)
+      v[j] = v[j - 1];
+    v[j] = x;
+  }
+  return v[p->disc_count / 2];
+}
+
+/* Time each of the low-level reads.  Fresh ones, following the read
+   before, give the disc's own speed.  A read of sectors read before that
+   comes back three times faster than that was not read from the disc: the
+   drive's cache answered it, which a seek elsewhere does not always stop
+   (some drives keep a segment for each place read lately), and
+   verification would compare the data with a copy of itself.  It is
+   reported as PARANOIA_CB_CACHEERR.  Prefetch can make a fresh read
+   after a pause look as fast; that errs on the side of a warning. */
+static void time_read(cdrom_paranoia_t *p, long sector, long sectors, double ms,
+                      void (*callback)(long, paranoia_cb_mode_t)) {
+  if (ms >= 0 && sectors >= MIN_TIMED_SECTORS) {
+    if (sector >= p->read_end && sector == p->last_end) {
+      p->disc_ms[p->disc_next] = (float)(ms / (double)sectors);
+      p->disc_next = (p->disc_next + 1) % DISC_SAMPLES;
+      if (p->disc_count < DISC_SAMPLES)
+        p->disc_count++;
+    } else if (sector + sectors <= p->read_end && p->disc_count >= 4 &&
+               (float)(ms * 3) < disc_ms_median(p) * (float)sectors &&
+               callback) {
+      (*callback)(sector *CD_FRAMEWORDS, PARANOIA_CB_CACHEERR);
+    }
+  }
+  if (sector + sectors > p->read_end)
+    p->read_end = sector + sectors;
+  p->last_end = sector + sectors;
+}
+
 static c_block_t *i_read_c_block(cdrom_paranoia_t *p, long beginword,
                                  long endword,
                                  void (*callback)(long, paranoia_cb_mode_t)) {
@@ -2635,6 +2713,7 @@ static c_block_t *i_read_c_block(cdrom_paranoia_t *p, long beginword,
   long sofar;
   long dynoverlap = (p->dynoverlap + CD_FRAMEWORDS - 1) / CD_FRAMEWORDS;
   long anyflag = 0;
+  double began;
 
   /* Calculate the first sector to read.  This calculation takes
    * into account the need to jitter the starting point of the read
@@ -2735,8 +2814,12 @@ static c_block_t *i_read_c_block(cdrom_paranoia_t *p, long beginword,
       /* Issue the low-level read to the driver.
        */
 
+      began = now_ms();
       thisread =
           cdda_read(p->d, buffer + sofar * CD_FRAMEWORDS, adjread, secread);
+      if (thisread > 0)
+        time_read(p, adjread, thisread, began < 0 ? -1 : now_ms() - began,
+                  callback);
 
 #if TRACE_PARANOIA & 1
       fprintf(stderr, "- Read [%ld-%ld] (0x%04X...0x%04X)%s",
