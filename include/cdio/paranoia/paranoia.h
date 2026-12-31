@@ -168,7 +168,7 @@ cdio_paranoia_read(cdrom_paranoia_t *p,
   @param max_retries number of times to try re-reading a block before
   failing.
 
-  @return the block of CDIO_FRAMEIZE_RAW bytes (or
+  @return the block of CDIO_FRAMESIZE_RAW bytes (or
   CDIO_FRAMESIZE_RAW / 2 16-bit integers). Unless byte-swapping has
   been turned off the 16-bit integers Endian independent order.
 
