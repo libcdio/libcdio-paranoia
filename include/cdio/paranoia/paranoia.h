@@ -95,11 +95,11 @@ PARANOIA_PUBLIC extern const char *paranoia_cb_mode2str[];
 extern "C" {
 #endif
 
-  /*!
-    Get libcdio-paranoia version.
+/*!
+  Get libcdio-paranoia version.
 
-    @return paranoia version string
-   */
+  @return paranoia version string
+ */
 PARANOIA_PUBLIC const char *cdio_paranoia_version(void);
 
 /*!
@@ -146,10 +146,10 @@ PARANOIA_PUBLIC lsn_t cdio_paranoia_seek(cdrom_paranoia_t *p, int32_t seek,
   Reads the next sector of audio data and returns a pointer to a full
   sector of verified samples.
 
-  @param p paranoia object.
+  @param p         paranoia object.
 
-  @param callback callback routine which gets called with the status
-  on each read.
+  @param callback  callback routine which gets called with the status
+                   on each read.
 
   @return the audio data read, CDIO_CD_FRAMESIZE_RAW (2352)
   bytes. This data is not to be freed by the caller. It will persist
@@ -159,14 +159,16 @@ PARANOIA_PUBLIC int16_t *
 cdio_paranoia_read(cdrom_paranoia_t *p,
                    void (*callback)(long int, paranoia_cb_mode_t));
 
-/*! The same as cdio_paranoia_read but the number of retries is set.
-  @param p paranoia object.
+/*!
+  The same as cdio_paranoia_read but the number of retries is set.
 
-  @param callback callback routine which gets called with the status
-  on each read.
+  @param p            paranoia object.
 
-  @param max_retries number of times to try re-reading a block before
-  failing.
+  @param callback     callback routine which gets called with the
+                      status on each read.
+
+  @param max_retries  number of times to try re-reading a block
+                      before failing.
 
   @return the block of CDIO_FRAMESIZE_RAW bytes (or
   CDIO_FRAMESIZE_RAW / 2 16-bit integers). Unless byte-swapping has
